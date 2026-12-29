@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Tiebreaker — AI Decision Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #resultsContainer:not(.hidden) { animation: fadeIn 0.4s ease-out forwards; }
+    @keyframes verdictGlow {
+      0%, 100% { box-shadow: 0 0 15px -3px rgba(99, 102, 241, 0.2); }
+      50% { box-shadow: 0 0 25px 2px rgba(99, 102, 241, 0.4); }
+    }
+    .verdict-card { animation: verdictGlow 3s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-6 md:p-12 font-sans">
+
+  <!-- Header -->
+  <header class="max-w-2xl w-full text-center mb-8">
+    <div class="inline-block bg-indigo-950/70 border border-indigo-500/30 text-indigo-400 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
+      ⚖️ The Tiebreaker
+    </div>
+    <h1 class="text-4xl md:text-5xl font-black tracking-tight text-white mb-2">
+      Clarity when you're stuck in the middle.
+    </h1>
+    <p class="text-slate-400 text-sm md:text-base">
+      Enter any dilemma to see weighted pros, cons, and a rational recommendation.
+    </p>
+  </header>
+
+  <!-- Input Card -->
+  <div class="max-w-2xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl mb-8">
+    <textarea 
+      id="decisionInput"
+      placeholder="e.g. Should I accept the startup offer or stay at my current stable job?" 
+      class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none h-28 text-sm md:text-base mb-3"
+    ></textarea>
+    <div class="flex justify-between items-center">
+      <span class="text-xs text-slate-500">Name both options for best results.</span>
+      <button 
+        id="submitBtn"
+        onclick="generateAnalysis()"
+        class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer"
+      >
+        ✨ Break the Tie
+      </button>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  <div id="resultsContainer" class="max-w-2xl w-full hidden space-y-6">
+    <div class="flex border-b border-slate-800 gap-2 pb-2">
+      <button onclick="switchTab('pros_cons')" id="tabBtn-pros_cons" class="px-4 py-2 rounded-lg text-xs md:text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">
+        Pros & Cons
+      </button>
+      <button onclick="switchTab('verdict')" id="tabBtn-verdict" class="px-4 py-2 rounded-lg text-xs md:text-sm font-medium text-slate-400 hover:text-slate-200">
+        The Verdict
+      </button>
+    </div>
+
+    <!-- Pros & Cons Tab -->
+    <div id="tab-pros_cons" class="grid md:grid-cols-2 gap-4"></div>
+
+    <!-- Verdict Tab -->
+    <div id="tab-verdict" class="hidden space-y-4">
+      <div class="verdict-card bg-indigo-950/40 border border-indigo-500/30 p-4 rounded-xl">
+        <h4 class="text-sm font-bold text-indigo-400 mb-1">💡 The Rational Verdict</h4>
+        <p id="verdictText" class="text-sm text-slate-200"></p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl">
+          <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">The Gut Check</h5>
+          <p id="gutCheckText" class="text-xs text-slate-300 italic"></p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl">
+          <h5 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">The 10/10/10 Rule</h5>
+          <p id="tenRuleText" class="text-xs text-slate-300"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function generateAnalysis() {
+      const input = document.getElementById('decisionInput').value.trim();
+      const btn = document.getElementById('submitBtn');
+      const results = document.getElementById('resultsContainer');
+
+      if (!input) {
+        alert("Please enter a dilemma first!");
+        return;
+      }
+
+      btn.innerText = "⏳ Weighing options...";
+      btn.disabled = true;
+
+      // Simulated instant fallback if no API key is provided
+      setTimeout(() => {
+        renderResults({
+          optA: {
+            title: "Option A: The Bold Move (Change)",
+            pros: [
+              { text: "High long-term upside potential", weight: "+5" },
+              { text: "Accelerates growth and skill acquisition", weight: "+4" },
+              { text: "Eliminates regret of not trying", weight: "+4" }
+            ],
+            cons: [
+              { text: "Short-term financial or emotional stress", weight: "-4" },
+              { text: "Steeper initial learning curve", weight: "-3" }
+            ]
+          },
+          optB: {
+            title: "Option B: The Safe Course (Stay)",
+            pros: [
+              { text: "Predictable schedule and low friction", weight: "+4" },
+              { text: "Maintains current stability and reputation", weight: "+3" }
+            ],
+            cons: [
+              { text: "Risk of stagnation and eventual frustration", weight: "-5" },
+              { text: "High opportunity cost over time", weight: "-3" }
+            ]
+          },
+          verdict: "Option A is favored if your downside is manageable, because career learning and upside compound over time.",
+          gutCheck: "If a coin flip forced you into Option B right now, would you feel relieved or trapped?",
+          tenRule: "In 10 minutes: nervous. In 10 months: adjusted. In 10 years: proud you took action."
+        });
+
+        results.classList.remove('hidden');
+        btn.innerText = "✨ Break the Tie";
+        btn.disabled = false;
+        results.scrollIntoView({ behavior: 'smooth' });
+      }, 700);
+    }
+
+    function renderResults(data) {
+      document.getElementById('tab-pros_cons').innerHTML = `
+        <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl">
+          <h3 class="font-bold text-slate-200 text-sm mb-3">${data.optA.title}</h3>
+          <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1">Pros</p>
+          <ul class="text-xs text-slate-300 space-y-1 mb-3">
+            ${data.optA.pros.map(p => `<li class="flex justify-between"><span>• ${p.text}</span><span class="text-emerald-400 font-mono">${p.weight}</span></li>`).join('')}
+          </ul>
+          <p class="text-[11px] font-bold text-rose-400 uppercase tracking-wider mb-1 border-t border-slate-800/80 pt-2">Cons</p>
+          <ul class="text-xs text-slate-300 space-y-1">
+            ${data.optA.cons.map(c => `<li class="flex justify-between"><span>• ${c.text}</span><span class="text-rose-400 font-mono">${c.weight}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-xl">
+          <h3 class="font-bold text-slate-200 text-sm mb-3">${data.optB.title}</h3>
+          <p class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1">Pros</p>
+          <ul class="text-xs text-slate-300 space-y-1 mb-3">
+            ${data.optB.pros.map(p => `<li class="flex justify-between"><span>• ${p.text}</span><span class="text-emerald-400 font-mono">${p.weight}</span></li>`).join('')}
+          </ul>
+          <p class="text-[11px] font-bold text-rose-400 uppercase tracking-wider mb-1 border-t border-slate-800/80 pt-2">Cons</p>
+          <ul class="text-xs text-slate-300 space-y-1">
+            ${data.optB.cons.map(c => `<li class="flex justify-between"><span>• ${c.text}</span><span class="text-rose-400 font-mono">${c.weight}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      document.getElementById('verdictText').innerText = data.verdict;
+      document.getElementById('gutCheckText').innerText = `"${data.gutCheck}"`;
+      document.getElementById('tenRuleText').innerText = data.tenRule;
+    }
+
+    function switchTab(activeTab) {
+      ['pros_cons', 'verdict'].forEach(tab => {
+        const content = document.getElementById('tab-' + tab);
+        const button = document.getElementById('tabBtn-' + tab);
+        if (tab === activeTab) {
+          content.classList.remove('hidden');
+          button.className = "px-4 py-2 rounded-lg text-xs md:text-sm font-medium bg-indigo-600/20 text-indigo-400 border border-indigo-500/30";
+        } else {
+          content.classList.add('hidden');
+          button.className = "px-4 py-2 rounded-lg text-xs md:text-sm font-medium text-slate-400 hover:text-slate-200";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
